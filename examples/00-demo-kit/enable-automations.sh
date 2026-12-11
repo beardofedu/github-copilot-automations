@@ -10,8 +10,15 @@ GROUP_NAME="Bug Intake Line"
 API=(gh api -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10")
 BASE="/agents/repos/$REPO"
 
-enabled=true
-[ "${2:-}" = "--disable" ] && enabled=false
+if [ "$#" -gt 2 ]; then
+  echo "usage: enable-automations.sh OWNER/REPO [--disable]" >&2
+  exit 2
+fi
+case "${2:-}" in
+  "") enabled=true ;;
+  --disable) enabled=false ;;
+  *) echo "Unknown option: $2" >&2; exit 2 ;;
+esac
 
 if [ "$DRY_RUN" = "1" ]; then
   echo "+ PATCH $BASE/automations/{id}  {\"enabled\": $enabled}  (each automation in \"$GROUP_NAME\")"
