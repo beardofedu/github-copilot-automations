@@ -32,6 +32,18 @@ Then:
    ./seed-issues.sh YOUR-ORG/copilot-factory-demo
    ```
 
+## Run the demo tests
+
+The demo repo's README is [`factory-floor/README.md`](factory-floor/README.md), and it includes **step-by-step test instructions**. Each test has a starting state, steps, and a pass check:
+
+| Test | Demo |
+|---|---|
+| 0 | Check the starting state (3 failing tests, 0/5 machines) |
+| 1 | Single session: fix the splitter bug from an issue |
+| 2 | Parallel / `/fleet`: document and test five modules |
+| 3 | Dynamic workflow: `factory-inspection` with a human checkpoint |
+| 4 | Automation group: Bug Intake Line, seed issues, improvement loop |
+
 ## Check the sample app locally
 
 ```bash
