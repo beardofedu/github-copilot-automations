@@ -15,9 +15,11 @@ Turn the week's merged PRs into readable release notes, delivered as a pull requ
 ```text
 Draft release notes from all pull requests merged into main in this repository in the
 last 7 days. Group them as New, Improved, and Fixed, and write them for a non-technical
-reader (one line each, no internal jargon). Add them at the top of CHANGELOG.md under a
-heading with today's date (create the file if needed), and open a pull request titled
-"Release notes: <date>" for review. Never merge the pull request.
+reader (one line each, no internal jargon). Include each source PR number in its entry.
+Check CHANGELOG.md and open release-note PRs for those numbers and omit PRs already
+included there. If there are no new entries, do not open a PR. Otherwise add the entries
+at the top of CHANGELOG.md under a heading with today's date (create the file if needed),
+and open a pull request titled "Release notes: <date>" for review. Never merge the pull request.
 ```
 
 ## Try it
@@ -29,3 +31,4 @@ heading with today's date (create the file if needed), and open a pull request t
 ## Why a PR?
 
 The notes go through the same review and checks as code, and there's a clear record of who approved them.
+Check for duplicate entries during review, especially if automation runs overlap: concurrent runs may not see each other's PRs.

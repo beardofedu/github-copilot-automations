@@ -14,15 +14,17 @@ A daily nudge about review comments you haven't answered yet.
 
 ```text
 Create an automation that every weekday at 4pm checks my open PRs in this repository
-and tells me which ones have new review comments I haven't responded to.
+and tells me which unresolved review threads have comments from other people that I
+haven't responded to in that thread.
 Read-only: don't change anything.
 ```
 
 ## Or paste this prompt into a manual automation
 
 ```text
-Find my open pull requests in this repository. For each one, list review comments or
-review threads from other people that are newer than my last reply on that PR.
+Find my open pull requests in this repository. For each unresolved review thread,
+list comments from other people that are newer than my last reply in that thread.
+If I have never replied in a thread, include its comments from other people.
 Output a short list: PR title, reviewer, a one-line summary of what they asked, and a link.
 If there's nothing to respond to, say "All clear 🎉". Don't change anything.
 ```

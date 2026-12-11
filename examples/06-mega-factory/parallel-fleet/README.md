@@ -46,6 +46,7 @@ This option shows the app's **parallel workspaces**. Each session gets its own b
 
 3. Switch between sessions in the sidebar to show them all working at once.
 4. Open one PR per session. Small, reviewable changes.
+5. After reviewing and merging the PRs, run the checker on a checkout containing all the merged changes to see the combined scoreboard. Each isolated session only sees its own changes; reaching 5/5 requires completing all five modules.
 
 ## What to point out
 
