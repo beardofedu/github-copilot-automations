@@ -112,6 +112,7 @@
       if (!s) continue;
       s.visible = e.isIntersecting;
       e.isIntersecting ? s.svg.unpauseAnimations() : s.svg.pauseAnimations();
+      s.svg.classList.toggle('paused', !e.isIntersecting);
     }
   }, { rootMargin: '200px' });
 
