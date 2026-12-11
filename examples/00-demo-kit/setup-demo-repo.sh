@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Creates a PRIVATE demo repository from the factory-floor sample app, adds the
-# factory-inspection dynamic workflow, and creates the labels the demos use.
+# factory-inspection dynamic workflow, creates the labels the demos use, and creates
+# the "Bug Intake Line" automations (disabled) with create-automations.sh.
 # Usage: ./setup-demo-repo.sh OWNER/REPO        (DRY_RUN=1 prints commands only)
 set -euo pipefail
 
@@ -39,5 +40,11 @@ reproduced|0e8a16|Copilot reproduced the bug
 LABELS
 
 echo
+if ! DRY_RUN="$DRY_RUN" "$HERE/create-automations.sh" "$REPO"; then
+  echo "Could not create the automations. Turn on Copilot cloud agent and automations for" >&2
+  echo "$REPO, then run: ./create-automations.sh $REPO" >&2
+fi
+
+echo
 echo "Demo floor ready: https://github.com/$REPO"
-echo "Next: set up the automations you want to demo, then run ./seed-issues.sh $REPO"
+echo "Next: set AI credit limits and enable the automations, then run ./seed-issues.sh $REPO"

@@ -24,7 +24,9 @@ cd examples/00-demo-kit
 ./setup-demo-repo.sh YOUR-ORG/copilot-factory-demo   # creates labels too
 ```
 
-Don't seed issues yet. The automations need to exist first.
+The setup script also creates the three automations below and the **Bug Intake Line** group, all **disabled**. Skip to step 3 to check them, then enable them. Use step 2 to show the audience how to build the group with Copilot instead.
+
+Don't seed issues yet. The automations need to be enabled first.
 
 ## 2. Create the group with Copilot (recommended)
 
@@ -75,7 +77,7 @@ To build the automations yourself, use **Automations → Create automation → C
 | **Tools** | Read issue · List labels · Update issue or PR labels · Add PR or issue comment | Read issue · Get file · Search code · Update issue or PR labels · Add PR or issue comment | List issues · Search issues · Read issue · List automations · Get automation · **Propose automation update** |
 | **Never grant** | Update issue state · Update assignees | Commit and push changes · Create PR | **Update automation** (applies changes with no human review) |
 
-> ⚠️ The Bug Reproducer **must** allow **People and Copilot**. Otherwise the `bug` label that the Intake Inspector adds won't trigger it.
+> ⚠️ The Bug Reproducer **must** allow **People and Copilot**. Otherwise the `bug` label that the Intake Inspector adds won't trigger it. In the REST API, this is `"allow_copilot_triggers": true` on the trigger. See [`automations/bug-reproducer.json`](../../00-demo-kit/automations/bug-reproducer.json).
 
 If you created the automations manually, ask Copilot in the Automations view to add all three to a group named **Bug Intake Line**.
 
