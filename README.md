@@ -15,6 +15,46 @@ A one-page cheat sheet, styled after factory-building games, about orchestrating
 - **Safety:** guardrails that keep humans in control
 - **Quests:** challenges for the week, with progress you can track
 
+## Build a demo repository
+
+The demos run in a **private** throwaway repo built from [`examples/00-demo-kit`](examples/00-demo-kit/). You need the [GitHub CLI](https://cli.github.com/) (`gh`) signed in, Python 3, and Copilot cloud agent available for your account or organization.
+
+```bash
+git clone https://github.com/beardofedu/github-copilot-automations.git
+cd github-copilot-automations/examples/00-demo-kit
+REPO=YOUR-ORG/copilot-factory-demo
+
+# 1. Create the repo, labels, dynamic workflow, and the 3 automations (disabled)
+./setup-demo-repo.sh "$REPO"
+
+# 2. Optional: set an AI credit limit on each automation in the Automations view
+#    https://github.com/$REPO/agents/automations
+
+# 3. Enable the automations. They must be enabled BEFORE the issues are opened.
+./enable-automations.sh "$REPO"
+
+# 4. Open the 4 demo issues. This triggers the automations and spends AI credits.
+./seed-issues.sh "$REPO"
+```
+
+To do it all in one step without setting credit limits, run `./setup-demo-repo.sh "$REPO" --seed`. It creates the repo, enables the automations, and opens the issues, in that order.
+
+| Script | What it does |
+|---|---|
+| `setup-demo-repo.sh REPO [--enable] [--seed]` | Creates the repo and the automations (disabled unless `--enable` or `--seed`) |
+| `create-automations.sh REPO` | Creates only the automations and group. Safe to re-run. |
+| `enable-automations.sh REPO [--disable]` | Turns the automations on, or off after the demo |
+| `seed-issues.sh REPO` | Opens the demo issues. Stops if the automations aren't all enabled. |
+
+Add `DRY_RUN=1` before any script to print its commands without running them. Then open the new repo's README, which has step-by-step instructions for running every demo.
+
+**Between demos**, delete the repo and run the steps again. You'll need the `delete_repo` scope:
+
+```bash
+gh auth refresh -s delete_repo
+gh repo delete "$REPO" --yes
+```
+
 ## Hands-on examples
 
 The [`examples/`](examples/) folder has one sub-folder per section of the one-pager, each with a README, plus working demos for a **single session**, **parallel / `/fleet`**, a **dynamic workflow**, and an **automation group**. Start with [`examples/README.md`](examples/README.md).

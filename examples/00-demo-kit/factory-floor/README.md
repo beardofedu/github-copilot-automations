@@ -15,9 +15,79 @@ A tiny, dependency-free Python app for demoing the GitHub Copilot app. Its flaws
 
 ---
 
+## 🚀 Start here: running the demos
+
+This repo is a **throwaway**. Recreate it for each event with the [demo kit](https://github.com/beardofedu/github-copilot-automations/tree/main/examples/00-demo-kit). The scripts there must run from a clone of `beardofedu/github-copilot-automations`, not from this repo:
+
+```bash
+git clone https://github.com/beardofedu/github-copilot-automations.git
+cd github-copilot-automations/examples/00-demo-kit
+```
+
+### 1. Check what setup already did
+
+| Item | Created by | How to check |
+|---|---|---|
+| Code, labels, `factory-inspection` workflow | `setup-demo-repo.sh` | You're reading this README, so it worked |
+| 3 automations in the **Bug Intake Line** group | `setup-demo-repo.sh` (**disabled** unless you used `--enable` or `--seed`) | [Automations](https://github.com/your-org/copilot-factory-demo/agents/automations) |
+| 4 demo issues | `seed-issues.sh`, or `setup-demo-repo.sh --seed` | [Issues](https://github.com/your-org/copilot-factory-demo/issues) |
+
+### 2. Get ready (about 15 minutes before you present)
+
+1. **Clone this repo** to run the local checks:
+
+   ```bash
+   gh repo clone your-org/copilot-factory-demo
+   cd copilot-factory-demo
+   python3 -m unittest            # expect: FAILED (failures=3)
+   python3 tools/check_fleet.py   # expect: 0/5 machines complete
+   ```
+
+2. **Add this repo to the Copilot app:** **Sessions → +** and pick `your-org/copilot-factory-demo`.
+3. **Turn on the automations, then open the issues.** The order matters, because issues opened while the automations are disabled don't trigger them. From the demo kit folder:
+
+   ```bash
+   REPO=your-org/copilot-factory-demo
+   # Optional first: set an AI credit limit on each automation in the Automations view
+   ./enable-automations.sh "$REPO"
+   ./seed-issues.sh "$REPO"       # refuses to run until all 3 automations are enabled
+   ```
+
+   Do this **before** the session starts. The automations take a few minutes to label, comment, and reproduce, so the results are ready when you reach Test 4. Test 1 also starts from one of these issues.
+4. **Check the automation runs** in **Automations → (automation) → runs**. Each issue should have labels and a comment from the Intake Inspector.
+
+### 3. Suggested run of show
+
+For a broad audience, go from simplest to most advanced:
+
+| Order | Demo | What the audience should take away | Time |
+|---|---|---|---|
+| 1 | [Test 1 · Single session](#test-1--single-session-one-agent-fixes-one-bug-about-5-min) | Start from an issue, plan, review, and get a PR, all in one place | 5 min |
+| 2 | [Test 2 · Parallel / `/fleet`](#test-2--parallel--fleet-many-agents-independent-tasks-58-min) | One request, many agents working at once | 5–8 min |
+| 3 | [Test 4 · Automation group](#test-4--automation-group-the-bug-intake-line-10-min-plus-a-few-minutes-for-triggers) | Copilot works on its own when events happen, and people approve improvements | 10 min |
+| 4 | [Test 3 · Dynamic workflow](#test-3--dynamic-workflow-a-repeatable-multi-agent-process-810-min) | A repeatable multi-agent process with a human checkpoint | 8–10 min |
+
+**Presenter tips**
+
+- **Have a backup.** Agent runs vary in speed. Run each demo once before the event, and keep the resulting PRs and runs open in browser tabs in case a live run is slow.
+- **Start long runs first.** Send the `/fleet` and dynamic workflow prompts, then talk through what's happening while they run.
+- **Zoom in.** Increase the app's text size, and close unrelated sessions so the audience can follow along.
+- **Don't merge demo PRs** if you want to run a test again without recreating the repo.
+
+### 4. After the demo
+
+Turn off the automations so they stop spending credits, or delete the repo:
+
+```bash
+./enable-automations.sh "$REPO" --disable    # from the demo kit folder
+gh repo delete "$REPO" --yes                 # needs: gh auth refresh -s delete_repo
+```
+
+---
+
 ## 🧪 How to run the demo tests
 
-Run the tests in order. Each one has a **starting state**, **steps**, and a **pass check**. Tests 1–3 work in any order. Test 4 needs the automations set up first.
+Each test has a **starting state**, **steps**, and a **pass check**. Tests 1–3 work in any order. Test 1 uses a seeded issue, and Test 4 needs the automations enabled **before** the issues are opened. See [Get ready](#2-get-ready-about-15-minutes-before-you-present).
 
 ### Before you start
 
@@ -48,7 +118,7 @@ If either result differs, someone has already fixed the demo. Reset the repo fir
 
 ### Test 1 · Single session: one agent fixes one bug (about 5 min)
 
-1. In the app, click **Issues** and open **"Splitter creates items out of thin air"**. If it doesn't exist yet, run the seed step in Test 4 first, or start from a prompt instead.
+1. In the app, click **Issues** and open **"Splitter creates items out of thin air"**. If it doesn't exist yet, enable the automations and seed the issues (see [Get ready](#2-get-ready-about-15-minutes-before-you-present)), or start from a prompt instead.
 2. Start a session from the issue and set the mode to **Plan**.
 3. Send:
 
@@ -132,7 +202,9 @@ Open **Automations** in the app (or **Agents → Automations** on this repo on G
 `setup-demo-repo.sh` creates them **disabled** so they don't spend AI credits before the demo. Their definitions live in [`examples/00-demo-kit/automations/`](https://github.com/beardofedu/github-copilot-automations/tree/main/examples/00-demo-kit/automations). Before Test 4:
 
 1. Optionally, set an **AI credit limit** on each automation (this is only available in the UI).
-2. **Enable** all three automations.
+2. **Enable** all three automations: run `./enable-automations.sh "$REPO"` from the demo kit folder, or turn each one on in the Automations view.
+
+If you already enabled them and seeded the issues during [Get ready](#2-get-ready-about-15-minutes-before-you-present), skip to [4c](#4c-watch-the-results).
 
 #### What each automation does
 
@@ -199,7 +271,7 @@ From a clone of `beardofedu/github-copilot-automations`:
 
 ```bash
 cd examples/00-demo-kit
-./seed-issues.sh "$REPO"
+./seed-issues.sh "$REPO"     # stops if any of the 3 automations isn't enabled
 ```
 
 Or open just the first one by hand:
@@ -246,7 +318,7 @@ gh repo delete "$REPO" --yes                 # needs: gh auth refresh -s delete_
 cd examples/00-demo-kit && ./setup-demo-repo.sh "$REPO"
 ```
 
-The setup script recreates the automations, disabled. Deleting the repo deletes them, so enable them again (and reset credit limits) before the next demo.
+The setup script recreates the automations, disabled. Set credit limits again, then run `./enable-automations.sh "$REPO"` and `./seed-issues.sh "$REPO"`. Or run `./setup-demo-repo.sh "$REPO" --seed` to do all of it at once.
 
 To reset lightly instead, close the demo PRs without merging, then close and delete the seeded issues:
 
