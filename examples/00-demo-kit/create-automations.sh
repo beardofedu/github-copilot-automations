@@ -65,5 +65,6 @@ done
 echo
 echo "Automations: https://github.com/$REPO/agents/automations"
 if [ "$created_disabled" -gt 0 ]; then
-  echo "New automations are DISABLED. Set AI credit limits, then enable them in the Automations view."
+  echo "New automations are DISABLED. Optionally set AI credit limits in the Automations view,"
+  echo "then run: ./enable-automations.sh $REPO"
 fi

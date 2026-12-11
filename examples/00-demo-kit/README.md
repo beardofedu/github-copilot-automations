@@ -11,39 +11,42 @@ Every example uses the same small sample app, **factory-floor**. This kit turns 
 | [`setup-demo-repo.sh`](setup-demo-repo.sh) | Creates the private repo, adds the dynamic workflow extension, creates labels, and runs `create-automations.sh` |
 | [`create-automations.sh`](create-automations.sh) | Creates the **Bug Intake Line** group and its three automations, **disabled** by default |
 | [`automations/`](automations/) | The automation definitions (name, trigger, tools, prompt) as REST API JSON |
-| [`seed-issues.sh`](seed-issues.sh) | Opens the seed issues (run this *after* you create issue-triggered automations) |
+| [`enable-automations.sh`](enable-automations.sh) | Enables the three automations (`--disable` turns them off after the demo) |
+| [`seed-issues.sh`](seed-issues.sh) | Opens the seed issues. It stops unless all three automations exist and are enabled. |
 
-## Set it up (about 2 minutes)
+## Set it up (about 3 minutes)
+
+The order matters: **create the automations → enable them → open the issues**. Issues opened before the automations are enabled don't trigger them.
 
 ```bash
 cd examples/00-demo-kit
-gh auth login                       # if you haven't already
-./setup-demo-repo.sh YOUR-ORG/copilot-factory-demo
+gh auth login                                    # if you haven't already
+REPO=YOUR-ORG/copilot-factory-demo
+
+./setup-demo-repo.sh "$REPO"     # 1. repo, labels, dynamic workflow, automations (disabled)
+                                 # 2. optional: set AI credit limits in the Automations view
+./enable-automations.sh "$REPO"  # 3. enable the automations
+./seed-issues.sh "$REPO"         # 4. open the issues; this triggers the automations
 ```
 
-To preview the commands first, run `DRY_RUN=1 ./setup-demo-repo.sh YOUR-ORG/copilot-factory-demo`.
+To do it in one step (no credit limits), run `./setup-demo-repo.sh "$REPO" --seed`. Use `--enable` to enable the automations without opening issues. To preview any script, put `DRY_RUN=1` in front of it.
+
+Also:
+
+- **Enable Copilot cloud agent** for the repo if your org requires it (**Settings → Copilot → Cloud agent**, or ask your admin). If that's off, setup still creates the repo but skips the automations. Fix the setting, then run `./create-automations.sh "$REPO"`.
+- **Add the repo to the Copilot app:** **Sessions → +** and pick the new repo.
+- **After the demo**, run `./enable-automations.sh "$REPO" --disable` so nothing else spends credits, or delete the repo.
 
 ### Create only the automations
 
-If the repo already exists, or the automations step failed because Copilot cloud agent or automations weren't turned on yet, run:
+If the repo already exists, run:
 
 ```bash
-./create-automations.sh YOUR-ORG/copilot-factory-demo            # disabled
-ENABLED=1 ./create-automations.sh YOUR-ORG/copilot-factory-demo  # enabled
+./create-automations.sh "$REPO"            # disabled
+ENABLED=1 ./create-automations.sh "$REPO"  # enabled
 ```
 
-The script is safe to re-run. It skips automations and the group if they already exist (matched by name), and never changes existing ones. It uses the [agent automations REST API](https://docs.github.com/en/rest/agent-automations/agent-automations), which is in public preview. Groups are called *automation tags* in that API.
-
-Then:
-
-1. **Enable Copilot cloud agent** for the repo if your org requires it (**Settings → Copilot → Cloud agent**, or ask your admin).
-2. **Add the repo to the Copilot app:** **Sessions → +** and pick the new repo.
-3. **Turn on the automations.** The setup script created the Bug Intake Line automations **disabled**. In **Automations**, optionally set an AI credit limit on each one, then enable it. To build other automations, see [`03-machines`](../03-machines/) or [`04-blueprints`](../04-blueprints/).
-4. Open the issues:
-
-   ```bash
-   ./seed-issues.sh YOUR-ORG/copilot-factory-demo
-   ```
+The script is safe to re-run. It skips automations and the group if they already exist (matched by name), and never changes existing ones. It uses the [agent automations REST API](https://docs.github.com/en/rest/agent-automations/agent-automations), which is in public preview. Groups are called *automation tags* in that API. To build other automations, see [`03-machines`](../03-machines/) or [`04-blueprints`](../04-blueprints/).
 
 ## Run the demo tests
 

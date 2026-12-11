@@ -26,7 +26,11 @@ cd examples/00-demo-kit
 
 The setup script also creates the three automations below and the **Bug Intake Line** group, all **disabled**. Skip to step 3 to check them, then enable them. Use step 2 to show the audience how to build the group with Copilot instead.
 
-Don't seed issues yet. The automations need to be enabled first.
+Don't seed issues yet. The automations need to be enabled first:
+
+```bash
+./enable-automations.sh YOUR-ORG/copilot-factory-demo   # after setting any AI credit limits
+```
 
 ## 2. Create the group with Copilot (recommended)
 
@@ -84,7 +88,7 @@ If you created the automations manually, ask Copilot in the Automations view to 
 ## 4. Run the demo
 
 ```bash
-./seed-issues.sh YOUR-ORG/copilot-factory-demo
+./seed-issues.sh YOUR-ORG/copilot-factory-demo   # stops if any automation isn't enabled
 ```
 
 | Issue | Expected outcome |
@@ -109,7 +113,7 @@ Then show the improvement loop:
 
 ## Clean up
 
-Disable or delete the three automations in **Automations**, then delete the demo repo (see the [demo kit](../../00-demo-kit/)).
+Run `./enable-automations.sh YOUR-ORG/copilot-factory-demo --disable`, or disable or delete the three automations in **Automations**. Then delete the demo repo (see the [demo kit](../../00-demo-kit/)).
 
 ## Learn more
 

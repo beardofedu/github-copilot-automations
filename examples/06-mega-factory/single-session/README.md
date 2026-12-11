@@ -20,7 +20,7 @@ python3 -m unittest    # show the 3 failures
 
 ### Option A: start from an issue (recommended)
 
-1. Run [`setup-demo-repo.sh`](../../00-demo-kit/) and [`seed-issues.sh`](../../00-demo-kit/) so issue **"Splitter creates items out of thin air"** exists.
+1. Build the demo repo with the [demo kit](../../00-demo-kit/) (`setup-demo-repo.sh`, `enable-automations.sh`, then `seed-issues.sh`) so issue **"Splitter creates items out of thin air"** exists. If you don't need the automations, run `SKIP_CHECK=1 ./seed-issues.sh YOUR-ORG/copilot-factory-demo` instead.
 2. In the Copilot app, click **Issues**, open that issue, and start a session from it.
 3. Set the mode to **Plan** and send:
 

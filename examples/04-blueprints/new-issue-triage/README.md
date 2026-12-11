@@ -26,7 +26,13 @@ Do not close or assign issues.
 ## Try it
 
 1. Create it on your [demo repo](../../00-demo-kit/). The setup script already created the `area:*` and `needs-info` labels.
-2. Run `./seed-issues.sh YOUR-ORG/copilot-factory-demo`.
+2. Open the demo issues. Because you're testing your own automation instead of the Bug Intake Line, skip the script's check that the Bug Intake Line automations are enabled:
+
+   ```bash
+   SKIP_CHECK=1 ./seed-issues.sh YOUR-ORG/copilot-factory-demo
+   ```
+
+   If the Bug Intake Line automations are also enabled, both will triage the issues. Run `./enable-automations.sh YOUR-ORG/copilot-factory-demo --disable` first to compare results cleanly.
 3. Compare the results with the expected outcomes in [`seed-issues/README.md`](../../00-demo-kit/seed-issues/).
 
 ## Take it further
