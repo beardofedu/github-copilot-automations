@@ -129,6 +129,11 @@ If either result differs, someone has already fixed the demo. Reset the repo fir
 
 Open **Automations** in the app (or **Agents → Automations** on this repo on GitHub). You should see three **Shared** automations in the **Bug Intake Line** group.
 
+`setup-demo-repo.sh` creates them **disabled** so they don't spend AI credits before the demo. Their definitions live in [`examples/00-demo-kit/automations/`](https://github.com/beardofedu/github-copilot-automations/tree/main/examples/00-demo-kit/automations). Before Test 4:
+
+1. Optionally, set an **AI credit limit** on each automation (this is only available in the UI).
+2. **Enable** all three automations.
+
 #### What each automation does
 
 The three automations work as one intake line. Two do the work, and one evaluates the results. They share the group's artifact storage, so each one can see what the others recorded.
@@ -155,7 +160,7 @@ issue opened ──► 🔍 Intake Inspector ──(adds "bug")──► 🧪 Bu
 
 **🧪 Bug Reproducer: confirms bugs by running the code**
 
-- **Runs when:** the `bug` label is added to an issue, by a person or (with **People and Copilot** enabled) by the Intake Inspector.
+- **Runs when:** the `bug` label is added to an issue, by a person or by the Intake Inspector (its trigger allows **People and Copilot**).
 - **What it does:**
   1. Reads the issue to find the claimed behavior and any reproduction steps.
   2. Runs `python3 -m unittest`, plus a minimal version of any snippet in the issue (`python3 -c ...`).
@@ -184,11 +189,9 @@ issue opened ──► 🔍 Intake Inspector ──(adds "bug")──► 🧪 Bu
 | Bug Reproducer | Issue labeled `bug` | Can be triggered by: **People and Copilot** ⚠️ |
 | Line Supervisor | Weekly schedule | Tools include **Propose automation update**, not **Update automation** |
 
-> ⚠️ If Bug Reproducer is set to **Only people**, it won't fire when the Intake Inspector adds the `bug` label. Change it in the automation's settings before seeding.
+> ⚠️ If Bug Reproducer is set to **Only people**, it won't fire when the Intake Inspector adds the `bug` label. The script sets this through the API field `allow_copilot_triggers: true`.
 >
-> Missing automations? Follow [the automation group guide](https://github.com/beardofedu/github-copilot-automations/tree/main/examples/06-mega-factory/automation-group) to create them.
-
-Optionally, set **AI credit limits** on each automation before you continue.
+> Missing automations? From a clone of `beardofedu/github-copilot-automations`, run `examples/00-demo-kit/create-automations.sh "$REPO"`. It skips anything that already exists. Add `ENABLED=1` to create them enabled.
 
 #### 4b. Open the test issues
 
@@ -243,7 +246,7 @@ gh repo delete "$REPO" --yes                 # needs: gh auth refresh -s delete_
 cd examples/00-demo-kit && ./setup-demo-repo.sh "$REPO"
 ```
 
-Then recreate the automations ([guide](https://github.com/beardofedu/github-copilot-automations/tree/main/examples/06-mega-factory/automation-group)). Deleting the repo deletes them.
+The setup script recreates the automations, disabled. Deleting the repo deletes them, so enable them again (and reset credit limits) before the next demo.
 
 To reset lightly instead, close the demo PRs without merging, then close and delete the seeded issues:
 

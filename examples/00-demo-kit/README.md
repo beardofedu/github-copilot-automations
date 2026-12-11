@@ -8,7 +8,9 @@ Every example uses the same small sample app, **factory-floor**. This kit turns 
 |---|---|
 | [`factory-floor/`](factory-floor/) | The sample Python app, with a planted bug, undocumented modules, and legacy code that has defects |
 | [`seed-issues/`](seed-issues/) | Four demo issues: a clear bug, a vague report, a feature request, and a legacy bug |
-| [`setup-demo-repo.sh`](setup-demo-repo.sh) | Creates the private repo, adds the dynamic workflow extension, and creates labels |
+| [`setup-demo-repo.sh`](setup-demo-repo.sh) | Creates the private repo, adds the dynamic workflow extension, creates labels, and runs `create-automations.sh` |
+| [`create-automations.sh`](create-automations.sh) | Creates the **Bug Intake Line** group and its three automations, **disabled** by default |
+| [`automations/`](automations/) | The automation definitions (name, trigger, tools, prompt) as REST API JSON |
 | [`seed-issues.sh`](seed-issues.sh) | Opens the seed issues (run this *after* you create issue-triggered automations) |
 
 ## Set it up (about 2 minutes)
@@ -21,11 +23,22 @@ gh auth login                       # if you haven't already
 
 To preview the commands first, run `DRY_RUN=1 ./setup-demo-repo.sh YOUR-ORG/copilot-factory-demo`.
 
+### Create only the automations
+
+If the repo already exists, or the automations step failed because Copilot cloud agent or automations weren't turned on yet, run:
+
+```bash
+./create-automations.sh YOUR-ORG/copilot-factory-demo            # disabled
+ENABLED=1 ./create-automations.sh YOUR-ORG/copilot-factory-demo  # enabled
+```
+
+The script is safe to re-run. It skips automations and the group if they already exist (matched by name), and never changes existing ones. It uses the [agent automations REST API](https://docs.github.com/en/rest/agent-automations/agent-automations), which is in public preview. Groups are called *automation tags* in that API.
+
 Then:
 
 1. **Enable Copilot cloud agent** for the repo if your org requires it (**Settings → Copilot → Cloud agent**, or ask your admin).
 2. **Add the repo to the Copilot app:** **Sessions → +** and pick the new repo.
-3. Create the automations you want to demo (see [`03-machines`](../03-machines/), [`04-blueprints`](../04-blueprints/), or [`06-mega-factory/automation-group`](../06-mega-factory/automation-group/)).
+3. **Turn on the automations.** The setup script created the Bug Intake Line automations **disabled**. In **Automations**, optionally set an AI credit limit on each one, then enable it. To build other automations, see [`03-machines`](../03-machines/) or [`04-blueprints`](../04-blueprints/).
 4. Open the issues:
 
    ```bash
