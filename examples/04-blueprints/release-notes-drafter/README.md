@@ -13,8 +13,10 @@ Turn the week's merged PRs into readable release notes, delivered as a pull requ
 ## Prompt
 
 ```text
-Draft release notes from all pull requests merged into main in this repository in the
-last 7 days. Group them as New, Improved, and Fixed, and write them for a non-technical
+Draft release notes from pull requests merged into main in this repository in the
+last 7 days. Exclude PRs that only add or update release notes, including earlier
+"Release notes: <date>" PRs, so this automation doesn't report on its own output.
+Group the remaining PRs as New, Improved, and Fixed, and write them for a non-technical
 reader (one line each, no internal jargon). Include each source PR number in its entry.
 Check CHANGELOG.md and open release-note PRs for those numbers and omit PRs already
 included there. If there are no new entries, do not open a PR. Otherwise add the entries

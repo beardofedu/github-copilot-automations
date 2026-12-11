@@ -34,5 +34,9 @@
 | Change | Result |
 |---|---|
 | Cadence → daily | A daily stand-up prep |
-| Add a repo filter in the prompt | A portfolio roll-up across repos |
+| Run one report per repository | Inputs for a portfolio roll-up |
 | Add **Create issue** to the tools | It files the report as an issue each week |
+
+Built-in GitHub tools are scoped to the automation's repository; a prompt filter alone
+cannot grant cross-repository access. Combine the separate reports yourself, or use an
+appropriately authorized MCP server and review its access before configuring a roll-up.

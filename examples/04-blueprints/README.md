@@ -17,7 +17,7 @@ All four work against the [demo repo](../00-demo-kit/). Replace `my-org/my-repo`
 |---|---|---|
 | PM / PO | Flag issues with no acceptance criteria ([example](../03-machines/event-triggered-automation/)) | Issue opened |
 | Manager | "Stuck work" report ([example](../03-machines/scheduled-automation/)) | Weekly |
-| Director | Portfolio roll-up across several repos | Weekly |
+| Director | Portfolio roll-up from separate per-repo reports, or with an appropriately authorized MCP server | Weekly |
 | Developer | Reproduce reported bugs ([example](../06-mega-factory/automation-group/)) | Issue labeled `bug` |
 | Developer | Attach screenshots of UI changes | PR ready for review |
 | Tech lead | Investigate failed CI runs | Workflow run failed |

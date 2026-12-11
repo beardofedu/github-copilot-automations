@@ -27,5 +27,5 @@ Keep it under 200 words. Don't change any issues or pull requests.
 
 ## Variations
 
-- **Portfolio:** "…across my-org/repo-a, my-org/repo-b, and my-org/repo-c, one section per repo."
+- **Portfolio:** Run one digest per repository and combine the results, or use an appropriately authorized MCP server. Built-in GitHub tools are scoped to the automation's repository; listing other repositories in the prompt does not grant access.
 - **Teams-ready:** "…formatted to paste into a Microsoft Teams chat."
