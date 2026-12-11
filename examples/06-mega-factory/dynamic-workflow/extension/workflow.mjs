@@ -74,7 +74,7 @@ function tableCell(value) {
   return String(value).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/[\r\n\u2028\u2029]+/g, " ").replace(/`/g, "\\`");
 }
 
-export function toMarkdown(confirmed, rejectedCount, files, failedFiles = []) {
+export function toMarkdown(confirmed, rejectedCount, files, failedFiles = [], failedVerifications = []) {
   const lines = [
     "# Factory inspection report",
     "",
@@ -86,8 +86,13 @@ export function toMarkdown(confirmed, rejectedCount, files, failedFiles = []) {
     for (const file of failedFiles) lines.push(`| ${tableCell(file)} |`);
     lines.push("");
   }
+  if (failedVerifications.length > 0) {
+    lines.push(`⚠ ${failedVerifications.length} finding(s) could not be verified; this review is incomplete.`, "", "| Location | Unverified finding |", "|---|---|");
+    for (const f of failedVerifications) lines.push(`| ${tableCell(`${f.file}:${f.line}`)} | ${tableCell(f.title)} |`);
+    lines.push("");
+  }
   if (confirmed.length === 0) {
-    lines.push(failedFiles.length ? "No confirmed defects among successfully inspected files." : "No confirmed defects. ✅");
+    lines.push(failedFiles.length || failedVerifications.length ? "No confirmed defects among completed inspections and verifications." : "No confirmed defects. ✅");
   } else {
     lines.push("| Severity | Location | Finding | Verifier note |", "|---|---|---|---|");
     for (const f of confirmed) {
@@ -122,7 +127,7 @@ export async function run(ctx) {
       return findings.map((finding, i) => ({
         ...finding,
         file,
-        confirmed: verdicts[i]?.confirmed === true,
+        confirmed: verdicts[i]?.confirmed ?? null,
         reason: verdicts[i]?.reason ?? "verifier did not respond",
       }));
     }
@@ -133,20 +138,25 @@ export async function run(ctx) {
   for (const f of failedFiles) ctx.log(`⚠ Could not inspect ${f}`);
 
   const confirmed = all
-    .filter((f) => f.confirmed)
+    .filter((f) => f.confirmed === true)
     .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.file.localeCompare(b.file) || a.line - b.line);
-  const rejectedCount = all.length - confirmed.length;
+  const rejectedCount = all.filter((f) => f.confirmed === false).length;
+  const failedVerifications = all
+    .filter((f) => f.confirmed === null)
+    .map(({ confirmed: _c, ...rest }) => rest);
 
   ctx.phase("Review checkpoint");
   for (const f of confirmed) ctx.log(`✔ [${f.severity}] ${f.file}:${f.line} ${f.title}`);
-  ctx.log(`${confirmed.length} confirmed, ${rejectedCount} rejected. Paused for human review; resume this run to publish the report.`);
+  for (const f of failedVerifications) ctx.log(`⚠ Could not verify ${f.file}:${f.line} ${f.title}`);
+  ctx.log(`${confirmed.length} confirmed, ${rejectedCount} rejected, ${failedVerifications.length} verification(s) failed. Paused for human review; resume this run to publish the report.`);
   await ctx.pause("human-review-v1");
 
   ctx.phase("Report");
-  const markdown = toMarkdown(confirmed, rejectedCount, files, failedFiles);
+  const markdown = toMarkdown(confirmed, rejectedCount, files, failedFiles, failedVerifications);
   return {
     files,
     failedFiles,
+    failedVerifications,
     rejectedCount,
     confirmed: confirmed.map(({ confirmed: _c, ...rest }) => rest),
     markdown,

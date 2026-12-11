@@ -86,6 +86,8 @@ The planted defects (exact wording varies by model):
 
 Anything the verifier can't back with code is **rejected** and left out of the report. That's the point of the cross-check.
 
+If a verifier fails to respond, its finding is **unverified**, not rejected. The report lists these findings and marks the review incomplete; the JSON includes them in `failedVerifications`.
+
 ## 5. Run it from a terminal (optional)
 
 With [Copilot CLI](https://docs.github.com/copilot/how-tos/copilot-cli) and the extension installed at project or user scope:

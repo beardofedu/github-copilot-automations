@@ -15,7 +15,7 @@ const INSPECTIONS = {
   "c.py": { findings: [] },
 };
 
-function makeContext({ pauseThrows, inspections = INSPECTIONS, files = ["a.py", "b.py", "c.py"] }) {
+function makeContext({ pauseThrows, inspections = INSPECTIONS, files = ["a.py", "b.py", "c.py"], verdicts = {} }) {
   const calls = [];
   const logs = [];
   const memo = new Map();
@@ -36,7 +36,8 @@ function makeContext({ pauseThrows, inspections = INSPECTIONS, files = ["a.py", 
           value = inspections[key.slice(8)];
           if (value instanceof Error) throw value;
         }
-        else value = /short/.test(prompt) ? { confirmed: false, reason: "Style only." } : { confirmed: true, reason: "Seen in code." };
+        else value = Object.hasOwn(verdicts, key) ? verdicts[key] : /short/.test(prompt) ? { confirmed: false, reason: "Style only." } : { confirmed: true, reason: "Seen in code." };
+        if (value instanceof Error) throw value;
         memo.set(key, value);
         return value;
       },
@@ -71,6 +72,31 @@ assert.deepEqual(result.confirmed.map((f) => `${f.file}:${f.line}`), ["b.py:7", 
 assert.equal(result.rejectedCount, 1);
 assert.match(result.markdown, /Shell injection/);
 assert.doesNotMatch(result.markdown, /Variable name is short/);
+assert.deepEqual(result.failedVerifications, []);
+
+// Missing verifier responses are failures, not explicit rejections.
+const unverified = makeContext({
+  pauseThrows: false, files: ["b.py"], verdicts: { "verify:b.py:0": null },
+});
+const unverifiedResult = await run(unverified.ctx);
+assert.deepEqual(unverifiedResult.failedFiles, []);
+assert.equal(unverifiedResult.rejectedCount, 0);
+assert.deepEqual(unverifiedResult.confirmed, []);
+assert.deepEqual(unverifiedResult.failedVerifications.map((f) => `${f.file}:${f.line}`), ["b.py:7"]);
+assert.match(unverifiedResult.markdown, /1 finding\(s\) could not be verified; this review is incomplete/);
+assert.match(unverifiedResult.markdown, /\| b\.py:7 \| Shell injection \|/);
+assert.doesNotMatch(unverifiedResult.markdown, /No confirmed defects\. ✅/);
+assert.ok(unverified.logs.some((m) => m.includes("Could not verify b.py:7")));
+
+const mixedVerification = makeContext({
+  pauseThrows: false,
+  verdicts: { "verify:b.py:0": new Error("verifier failed") },
+});
+const mixedResult = await run(mixedVerification.ctx);
+assert.deepEqual(mixedResult.confirmed.map((f) => `${f.file}:${f.line}`), ["a.py:4"]);
+assert.equal(mixedResult.rejectedCount, 1);
+assert.deepEqual(mixedResult.failedVerifications.map((f) => `${f.file}:${f.line}`), ["b.py:7"]);
+assert.match(mixedResult.markdown, /this review is incomplete/);
 
 // Null inspector results and pipeline failures are reported as incomplete, not clean.
 const incomplete = makeContext({
