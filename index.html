@@ -258,7 +258,7 @@
       <span class="who biz">PM</span>
       <h3>RELEASE NOTES DRAFTER</h3>
       <div class="meta"><b>Trigger:</b> weekly · <b>Tools:</b> read + open PR</div>
-      <pre id="bp4">Draft release notes from all PRs merged into main in my-org/my-repo this week. Group them as New, Improved, and Fixed, write them for a non-technical reader, and open a PR that adds them to CHANGELOG.md for review.</pre>
+      <pre id="bp4">Draft release notes from PRs merged into main in my-org/my-repo this week. Exclude PRs that only add or update release notes, including earlier release-note PRs. Group the remaining PRs as New, Improved, and Fixed, write them for a non-technical reader, and open a PR that adds them to CHANGELOG.md for review. If there are no new entries, do not open a PR.</pre>
     </div>
   </div>
 
@@ -268,7 +268,7 @@
       <tbody>
         <tr><td>PM / PO</td><td>Flag issues that are missing acceptance criteria</td><td>Issue opened</td></tr>
         <tr><td>Manager</td><td>"Stuck work" report: stale PRs and blocked issues</td><td>Weekly</td></tr>
-        <tr><td>Director</td><td>Portfolio roll-up across several repos</td><td>Weekly</td></tr>
+        <tr><td>Director</td><td>Portfolio roll-up from separate per-repo reports, or with an appropriately authorized MCP server</td><td>Weekly</td></tr>
         <tr><td>Developer</td><td>Try to reproduce reported bugs</td><td>Issue opened</td></tr>
         <tr><td>Developer</td><td>Attach screenshots of UI changes to the PR</td><td>PR ready for review</td></tr>
         <tr><td>Tech lead</td><td>Summary of dependency and security updates</td><td>Weekly</td></tr>

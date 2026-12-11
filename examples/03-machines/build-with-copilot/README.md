@@ -22,6 +22,7 @@ You don't need to learn the form. Describe the outcome, and Copilot proposes the
 ```text
 Create an automation that runs when a pull request is merged into main and adds a
 one-line entry for it to a draft "Unreleased" section of CHANGELOG.md via a pull request.
+If the merged PR only adds or updates release notes, do not create an entry or a PR.
 ```
 
 ## Prompts that build good automations
