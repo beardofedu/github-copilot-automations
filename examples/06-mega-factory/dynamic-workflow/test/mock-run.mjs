@@ -2,7 +2,7 @@
 // and checks the run: parallel inspection, verification, the pause, and resume.
 // Usage: node examples/06-mega-factory/dynamic-workflow/test/mock-run.mjs
 import assert from "node:assert/strict";
-import { meta, run } from "../extension/workflow.mjs";
+import { meta, run, toMarkdown } from "../extension/workflow.mjs";
 
 const INSPECTIONS = {
   "a.py": { findings: [
@@ -15,7 +15,7 @@ const INSPECTIONS = {
   "c.py": { findings: [] },
 };
 
-function makeContext({ pauseThrows }) {
+function makeContext({ pauseThrows, inspections = INSPECTIONS, files = ["a.py", "b.py", "c.py"] }) {
   const calls = [];
   const logs = [];
   const memo = new Map();
@@ -24,7 +24,7 @@ function makeContext({ pauseThrows }) {
     calls, logs, AbortError,
     ctx: {
       runId: "mock-run",
-      args: { files: ["a.py", "b.py", "c.py"] },
+      args: { files },
       phase: (t) => logs.push(`# ${t}`),
       log: (m) => logs.push(m),
       async agent(prompt, opts) {
@@ -32,7 +32,10 @@ function makeContext({ pauseThrows }) {
         if (memo.has(key)) return memo.get(key);
         calls.push(key);
         let value;
-        if (key.startsWith("inspect:")) value = INSPECTIONS[key.slice(8)];
+        if (key.startsWith("inspect:")) {
+          value = inspections[key.slice(8)];
+          if (value instanceof Error) throw value;
+        }
         else value = /short/.test(prompt) ? { confirmed: false, reason: "Style only." } : { confirmed: true, reason: "Seen in code." };
         memo.set(key, value);
         return value;
@@ -68,6 +71,39 @@ assert.deepEqual(result.confirmed.map((f) => `${f.file}:${f.line}`), ["b.py:7", 
 assert.equal(result.rejectedCount, 1);
 assert.match(result.markdown, /Shell injection/);
 assert.doesNotMatch(result.markdown, /Variable name is short/);
+
+// Null inspector results and pipeline failures are reported as incomplete, not clean.
+const incomplete = makeContext({
+  pauseThrows: false,
+  files: ["a.py", "broken.py", "other.py"],
+  inspections: { ...INSPECTIONS, "broken.py": null, "other.py": new Error("inspection failed") },
+});
+const incompleteResult = await run(incomplete.ctx);
+assert.deepEqual(incompleteResult.failedFiles, ["broken.py", "other.py"]);
+assert.match(incompleteResult.markdown, /Inspected 1 file\(s\)/);
+assert.match(incompleteResult.markdown, /2 file\(s\) could not be inspected; this review is incomplete/);
+assert.match(incompleteResult.markdown, /\| broken\.py \|/);
+assert.match(incompleteResult.markdown, /\| other\.py \|/);
+assert.equal(incomplete.calls.filter((c) => c.startsWith("verify:broken.py")).length, 0);
+
+const failed = makeContext({ pauseThrows: false, files: ["broken.py"], inspections: { "broken.py": null } });
+const failedResult = await run(failed.ctx);
+assert.deepEqual(failedResult.failedFiles, ["broken.py"]);
+assert.match(failedResult.markdown, /Inspected 0 file\(s\)/);
+assert.doesNotMatch(failedResult.markdown, /No confirmed defects\. ✅/);
+const clean = makeContext({ pauseThrows: false, files: ["c.py"] });
+assert.match((await run(clean.ctx)).markdown, /No confirmed defects\. ✅/);
+
+// Model-provided text and file paths cannot create extra table cells or rows.
+const escaped = toMarkdown([{
+  severity: "low", file: "a|b\nc.py", line: 2, title: "a | b",
+  explanation: "first\r\nsecond", reason: "one|two\nthree",
+}], 0, ["a|b\nc.py"]);
+assert.ok(escaped.includes("| low | a\\|b c.py:2 | **a \\| b**: first second | one\\|two three |"));
+const failedPath = toMarkdown([], 0, ["bad|file\nname.py"], ["bad|file\nname.py"]);
+assert.ok(failedPath.includes("| bad\\|file name.py |"));
+const backslash = toMarkdown([{ severity: "low", file: "x", line: 1, title: "a\\|b", explanation: "", reason: "" }], 0, ["x"]);
+assert.ok(backslash.includes("a\\\\\\|b"));
 
 // Bad input is rejected with a helpful message.
 await assert.rejects(run({ ...second.ctx, args: {} }), /non-empty array/);

@@ -70,19 +70,28 @@ export function verifierPrompt(file, finding) {
   ].join("\n");
 }
 
-export function toMarkdown(confirmed, rejectedCount, files) {
+function tableCell(value) {
+  return String(value).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/[\r\n\u2028\u2029]+/g, " ").replace(/`/g, "\\`");
+}
+
+export function toMarkdown(confirmed, rejectedCount, files, failedFiles = []) {
   const lines = [
     "# Factory inspection report",
     "",
-    `Inspected ${files.length} file(s). ${confirmed.length} confirmed finding(s); ${rejectedCount} rejected by the verifier.`,
+    `Inspected ${files.length - failedFiles.length} file(s). ${confirmed.length} confirmed finding(s); ${rejectedCount} rejected by the verifier.`,
     "",
   ];
+  if (failedFiles.length > 0) {
+    lines.push(`⚠ ${failedFiles.length} file(s) could not be inspected; this review is incomplete.`, "", "| Failed file |", "|---|");
+    for (const file of failedFiles) lines.push(`| ${tableCell(file)} |`);
+    lines.push("");
+  }
   if (confirmed.length === 0) {
-    lines.push("No confirmed defects. ✅");
+    lines.push(failedFiles.length ? "No confirmed defects among successfully inspected files." : "No confirmed defects. ✅");
   } else {
     lines.push("| Severity | Location | Finding | Verifier note |", "|---|---|---|---|");
     for (const f of confirmed) {
-      lines.push(`| ${f.severity} | \`${f.file}:${f.line}\` | **${f.title}**: ${f.explanation} | ${f.reason} |`);
+      lines.push(`| ${tableCell(f.severity)} | ${tableCell(`${f.file}:${f.line}`)} | **${tableCell(f.title)}**: ${tableCell(f.explanation)} | ${tableCell(f.reason)} |`);
     }
   }
   return lines.join("\n");
@@ -103,7 +112,8 @@ export async function run(ctx) {
     files,
     (_previous, file) => ctx.agent(inspectorPrompt(file), { label: `inspect:${file}`, schema: FINDINGS_SCHEMA }),
     async (report, file) => {
-      const findings = report?.findings ?? [];
+      if (report === null) throw new Error(`Inspection failed for ${file}`);
+      const findings = report.findings;
       const verdicts = await ctx.parallel(
         findings.map((finding, i) => () =>
           ctx.agent(verifierPrompt(file, finding), { label: `verify:${file}:${i}`, schema: VERDICT_SCHEMA })
@@ -133,7 +143,7 @@ export async function run(ctx) {
   await ctx.pause("human-review-v1");
 
   ctx.phase("Report");
-  const markdown = toMarkdown(confirmed, rejectedCount, files);
+  const markdown = toMarkdown(confirmed, rejectedCount, files, failedFiles);
   return {
     files,
     failedFiles,

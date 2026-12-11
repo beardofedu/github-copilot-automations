@@ -10,6 +10,7 @@ It checks that:
 
 - the first attempt runs one inspector per file and one verifier per finding, then stops at the **review checkpoint**,
 - the resumed attempt returns only **verified** findings, highest severity first,
+- failed inspections are identified as incomplete, and table cells escape pipes and normalize line breaks,
 - missing `files` input is rejected with a clear error.
 
 Expected output ends with `✅ mock run passed`. Requires Node.js 18+.

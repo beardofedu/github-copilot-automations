@@ -64,7 +64,7 @@ Approve the run when prompted. Limits are optional but recommended. You can add 
 |---|---|
 | **Inspect and verify** | One inspector agent per file, all in parallel. Each finding goes to an independent verifier agent as soon as its file is done. |
 | **Review checkpoint** | The run logs each confirmed finding, then **pauses**. Talk through the findings with the audience. |
-| **Report** | Resume the run. It returns a Markdown table of confirmed findings only, plus JSON. |
+| **Report** | Resume the run. It returns a Markdown table of confirmed findings, flags any failed inspections as incomplete, and includes JSON. |
 
 To resume, ask:
 
