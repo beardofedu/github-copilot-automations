@@ -44,7 +44,7 @@ cd github-copilot-automations/examples/00-demo-kit
    ```
 
 2. **Add this repo to the Copilot app:** **Sessions → +** and pick `your-org/copilot-factory-demo`.
-3. **Turn on the automations, then open the issues.** The order matters, because issues opened while the automations are disabled don't trigger them. From the demo kit folder:
+3. **Turn on the automations, then open the issues, if you haven't already.** If you used `setup-demo-repo.sh --seed`, skip to step 4. Otherwise, the order matters, because issues opened while the automations are disabled don't trigger them. From the demo kit folder:
 
    ```bash
    REPO=your-org/copilot-factory-demo
