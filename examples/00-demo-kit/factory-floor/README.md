@@ -127,7 +127,56 @@ If either result differs, someone has already fixed the demo. Reset the repo fir
 
 #### 4a. Check the automations
 
-Open **Automations** in the app (or **Agents → Automations** on this repo on GitHub). You should see three **Shared** automations in the **Bug Intake Line** group:
+Open **Automations** in the app (or **Agents → Automations** on this repo on GitHub). You should see three **Shared** automations in the **Bug Intake Line** group.
+
+#### What each automation does
+
+The three automations work as one intake line. Two do the work, and one evaluates the results. They share the group's artifact storage, so each one can see what the others recorded.
+
+```text
+issue opened ──► 🔍 Intake Inspector ──(adds "bug")──► 🧪 Bug Reproducer
+                        │                                      │
+                        └──────► 📦 shared group artifacts ◄───┘
+                                          │
+              weekly ──► 📋 Line Supervisor ──► proposed improvement ──► 👤 you apply or dismiss
+```
+
+**🔍 Intake Inspector: triages every new issue**
+
+- **Runs when:** an issue is opened by someone with write access.
+- **What it does:**
+  1. Reads the issue and applies **exactly one area label**: `area:conveyor` (belts and splitters), `area:machines` (`factory/machines/`), or `area:legacy` (`factory/legacy/`).
+  2. Applies **`bug`** for broken behavior or **`enhancement`** for new capability.
+  3. Applies **`needs-info`** if a bug has no reproduction steps or a feature has no acceptance criteria.
+  4. Posts **one short comment** explaining the labels and asking any questions.
+  5. Records a decision entry in the shared artifacts: issue number, labels, and confidence.
+- **Tools:** read issue, list labels, update labels, add comment.
+- **Guardrails:** changes only the triggering issue. It never closes, reopens, or assigns issues, and never removes labels that people added.
+
+**🧪 Bug Reproducer: confirms bugs by running the code**
+
+- **Runs when:** the `bug` label is added to an issue, by a person or (with **People and Copilot** enabled) by the Intake Inspector.
+- **What it does:**
+  1. Reads the issue to find the claimed behavior and any reproduction steps.
+  2. Runs `python3 -m unittest`, plus a minimal version of any snippet in the issue (`python3 -c ...`).
+  3. **If reproduced:** adds the **`reproduced`** label and comments with the exact commands and output.
+  4. **If not:** comments with what it tried and what information would help. It doesn't add `reproduced`.
+  5. Records the outcome in the shared artifacts: issue number, reproduced (yes/no), and commands run.
+- **Tools:** read issue, get file contents, search code, update labels, add comment.
+- **Guardrails:** changes only the triggering issue. It never edits, commits, or pushes code, and never opens pull requests.
+
+**📋 Line Supervisor: evaluates the line and proposes improvements**
+
+- **Runs when:** weekly, on Monday at 14:00 UTC, or whenever you click **Run now**.
+- **What it does:**
+  1. Reads the shared artifacts from the Intake Inspector and Bug Reproducer.
+  2. Reviews the past 7 days of issues for **mistakes**: labels people changed, wrong or missing `needs-info`, and bugs that weren't reproduced but people later confirmed.
+  3. Writes a **scorecard** to the shared artifacts: issues triaged, labels corrected, reproduction successes and failures, and the top recurring mistake.
+  4. If it finds a recurring mistake, **proposes a prompt update** to the responsible automation, citing issue numbers as evidence.
+- **Tools:** list, search, and read issues; list and read automations; propose automation update.
+- **Guardrails:** it can't change issues or apply changes. Every improvement is a **proposal** that a person applies or dismisses.
+
+#### Check the settings
 
 | Automation | Trigger | Required setting |
 |---|---|---|
