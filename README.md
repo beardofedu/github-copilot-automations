@@ -59,4 +59,4 @@ gh repo delete "$REPO" --yes
 
 The [`examples/`](examples/) folder has one sub-folder per section of the one-pager, each with a README, plus working demos for a **single session**, **parallel / `/fleet`**, a **dynamic workflow**, and an **automation group**. Start with [`examples/README.md`](examples/README.md).
 
-All artwork was created with AI image generation. Inspired by factory-automation games. Not affiliated with Factorio or Satisfactory.
+All artwork was created with AI image generation. The scenes are animated: generated "clean plate" backgrounds (`assets/anim/`) and cut-out sprites (`assets/sprites/`) are layered with SVG motion paths, glows, and scroll parallax in [`assets/anim/factory-anim.js`](assets/anim/factory-anim.js). The **MOTION** button in the header turns animation off. The page shows the original static art when the visitor has reduced motion turned on or JavaScript is off. Inspired by factory-automation games. Not affiliated with Factorio or Satisfactory.

@@ -138,6 +138,22 @@
   }
   @media (max-width:520px){ .tree,.quests,.recipe,.modes{grid-template-columns:1fr} }
   @media print{ .hud,.copy{display:none} body{background:#fff;color:#000} header.hero{min-height:40vh} }
+
+  /* animated scenes (assets/anim/factory-anim.js) */
+  .hud nav button{font-family:"Press Start 2P",monospace;font-size:8px;color:#1a1205;background:var(--amber);padding:7px 9px;border:2px solid var(--amber);border-radius:3px;cursor:pointer}
+  .hud nav button[aria-pressed="false"]{background:var(--panel2);color:var(--text);border-color:var(--line)}
+  .scene-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;transform-origin:center;will-change:transform}
+  .art .tag{z-index:3}
+  .art.animated img,header.hero.animated img{will-change:transform;transform-origin:center}
+  .scene-fx .pulse{animation:fx-pulse 3.2s ease-in-out infinite;mix-blend-mode:screen}
+  .scene-fx .blink{animation:fx-blink 2.4s steps(2,jump-none) infinite;mix-blend-mode:screen}
+  .scene-fx .smoke{fill:rgba(220,220,230,.35);animation:fx-smoke 4.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  .scene-fx .spark{fill:var(--amber);opacity:0;animation:fx-spark 9s linear infinite;transform-box:fill-box}
+  @keyframes fx-pulse{0%,100%{opacity:.35}50%{opacity:.85}}
+  @keyframes fx-blink{0%{opacity:.15}100%{opacity:.95}}
+  @keyframes fx-smoke{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.6}100%{opacity:0;transform:translate(18px,-90px) scale(2.4)}}
+  @keyframes fx-spark{0%{opacity:0;transform:translate(0,0)}10%{opacity:.8}60%{opacity:.5}100%{opacity:0;transform:translate(40px,-160px)}}
+  @media (prefers-reduced-motion: reduce){.scene-fx *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -153,11 +169,12 @@
     <a href="#mega-factory">Mega-factory</a>
     <a href="#safety">Safety</a>
     <a href="#quests">Quests</a>
+    <button type="button" id="motion-toggle" aria-pressed="false" title="Turn factory animations on or off">▶ MOTION</button>
   </nav>
 </div>
 
-<header class="hero">
-  <img src="assets/hero.jpg" alt="An isometric factory floor where small robot drones move documents, tickets, and code along glowing conveyor belts between machines.">
+<header class="hero" data-scene="hero">
+  <img src="assets/hero.jpg" width="1536" height="1024" alt="An isometric factory floor where small robot drones move documents, tickets, and code along glowing conveyor belts between machines.">
   <div class="hero-inner">
     <h1 class="pixel">THE COPILOT <span>FACTORY</span></h1>
     <p>Stop crafting by hand. Use the <b>GitHub Copilot app</b> to hand off tasks, build machines that run on their own, and orchestrate whole production lines of agents, with a human still running the plant.</p>
@@ -175,7 +192,7 @@
 <section id="tech-tree">
   <div class="sec-head"><span class="tier">TECH TREE</span><h2>Four research tiers. Unlock them in order.</h2></div>
   <p class="lede">Every factory game starts with crafting by hand and ends with a sprawling automated base. Working with Copilot follows the same progression.</p>
-  <div class="art wide"><span class="tag">RESEARCH PATH</span><img src="assets/tech-tree.jpg" alt="Four upgrade platforms connected by conveyors, growing from a single chat terminal to a large control tower directing drones." loading="lazy"></div>
+  <div class="art wide" data-scene="tech-tree"><span class="tag">RESEARCH PATH</span><img src="assets/tech-tree.jpg" width="1536" height="1024" alt="Four upgrade platforms connected by conveyors, growing from a single chat terminal to a large control tower directing drones." loading="lazy"></div>
   <div class="tree">
     <div class="node"><h3>ASK</h3><p>Chat with Copilot. You type, it answers, you do the work.</p><span class="unlock">⛏ Hand-crafting</span></div>
     <div class="node"><h3>DELEGATE</h3><p>Hand Copilot a <i>task</i>. It plans, works in the background, and reports back.</p><span class="unlock">🤖 First drone</span></div>
@@ -188,7 +205,7 @@
 <section id="main-base">
   <div class="sec-head"><span class="tier">T1–T2</span><h2>Main base: the GitHub Copilot app</h2></div>
   <div class="split">
-    <div class="art"><span class="tag">HQ</span><img src="assets/main-base.jpg" alt="A headquarters building with three separate colored assembly lanes, each with a robot drone building something and ending at a review pad." loading="lazy"></div>
+    <div class="art" data-scene="main-base"><span class="tag">HQ</span><img src="assets/main-base.jpg" width="1024" height="1024" alt="A headquarters building with three separate colored assembly lanes, each with a robot drone building something and ending at a review pad." loading="lazy"></div>
     <div class="panel">
       <p style="margin-top:0">The desktop home for agent-driven work on <b>macOS, Windows, and Linux</b>. Start from an <b>issue</b>, a <b>pull request</b>, or just a <b>prompt</b>.</p>
       <ul class="checks">
@@ -212,7 +229,7 @@
   <div class="sec-head"><span class="tier">T3</span><h2>Build a machine: automations</h2></div>
   <p class="lede">An <b>automation</b> is a prompt you write once, plus a trigger for when it runs, plus the tools it's allowed to use. Every time the trigger fires, Copilot runs it. Find them in the <b>Automations</b> tab of the app.</p>
   <div class="split flip">
-    <div class="art"><span class="tag">MACHINE INSPECTOR</span><img src="assets/automation-machine.jpg" alt="A single automated machine with a bell-and-clock input hopper, a glowing recipe scroll on top, plug-in tool modules with one locked slot, a fuel gauge, and an output conveyor of crates and envelopes." loading="lazy"></div>
+    <div class="art" data-scene="automation-machine"><span class="tag">MACHINE INSPECTOR</span><img src="assets/automation-machine.jpg" width="1024" height="1024" alt="A single automated machine with a bell-and-clock input hopper, a glowing recipe scroll on top, plug-in tool modules with one locked slot, a fuel gauge, and an output conveyor of crates and envelopes." loading="lazy"></div>
     <div>
       <div class="recipe">
         <div class="slot"><div class="ico">📜</div><h4>Recipe (prompt)</h4><p>Plain-language instructions, just like you'd type in chat.</p></div>
@@ -281,7 +298,7 @@
 <section id="control-room">
   <div class="sec-head"><span class="tier">T3+</span><h2>Control room: Projects and canvases</h2></div>
   <div class="split">
-    <div class="art"><span class="tag">OVERWATCH</span><img src="assets/control-room.jpg" alt="A glass-domed control room where a person and a robot share a holographic screen showing a factory map, a shared document, and a browser, next to a wall of green, yellow, and blue status lights." loading="lazy"></div>
+    <div class="art" data-scene="control-room"><span class="tag">OVERWATCH</span><img src="assets/control-room.jpg" width="1024" height="1024" alt="A glass-domed control room where a person and a robot share a holographic screen showing a factory map, a shared document, and a browser, next to a wall of green, yellow, and blue status lights." loading="lazy"></div>
     <div class="panel">
       <h3 style="margin-top:0;color:var(--amber)">🗺 Projects: the factory map</h3>
       <p>A Project coordinates several sessions at once and shows which lines are <span style="color:#60a5fa">busy</span>, which are <span style="color:var(--green)">done</span>, and which are <span style="color:var(--amber)">waiting on you</span> for a question or a plan approval.</p>
@@ -302,7 +319,7 @@
 <section id="mega-factory">
   <div class="sec-head"><span class="tier">T4</span><h2>Mega-factory: agentic workflows</h2></div>
   <p class="lede">Some work is a <b>process</b> with stages. Copilot can run that process the same way every time, split work across agents in parallel, cross-check results, and <b>pause for a human</b> before anything ships.</p>
-  <div class="art wide"><span class="tag">PRODUCTION LINE</span><img src="assets/mega-factory.jpg" alt="One input belt splits into four parallel lanes worked by drones, merges into a cross-check stage, then stops at a quality-gate checkpoint where a human inspector reviews before shipping." loading="lazy"></div>
+  <div class="art wide" data-scene="mega-factory"><span class="tag">PRODUCTION LINE</span><img src="assets/mega-factory.jpg" width="1536" height="1024" alt="One input belt splits into four parallel lanes worked by drones, merges into a cross-check stage, then stops at a quality-gate checkpoint where a human inspector reviews before shipping." loading="lazy"></div>
   <div class="panel">
     <table>
       <thead><tr><th>LAYOUT</th><th>USE WHEN</th><th>EXAMPLE</th></tr></thead>
@@ -328,7 +345,7 @@
 <section id="safety">
   <div class="sec-head"><span class="tier">SAFETY</span><h2>Safety regulations: humans run the plant</h2></div>
   <div class="split flip">
-    <div class="art"><span class="tag">GUARDRAILS</span><img src="assets/safety.jpg" alt="A fenced conveyor line where a robot hands a crate to human workers at a gate marked with a green shield, beside a locked vault door and a capped fuel gauge." loading="lazy"></div>
+    <div class="art" data-scene="safety"><span class="tag">GUARDRAILS</span><img src="assets/safety.jpg" width="1024" height="1024" alt="A fenced conveyor line where a robot hands a crate to human workers at a gate marked with a green shield, beside a locked vault door and a capped fuel gauge." loading="lazy"></div>
     <div class="panel">
       <ul class="checks">
         <li><b>Nothing merges by itself.</b> Work lands as PRs, comments, and labels. Branch protections, required reviews, and checks still apply.</li>
@@ -398,5 +415,6 @@
   quests.forEach(q=>q.addEventListener('click',()=>{state[q.dataset.q]=!state[q.dataset.q];localStorage.setItem(KEY,JSON.stringify(state));render();}));
   render();
 </script>
+<script src="assets/anim/factory-anim.js" defer></script>
 </body>
 </html>
