@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Copilot Factory · GitHub Copilot App Automations Cheat Sheet</title>
+<meta name="description" content="A factory-builder themed one-page cheat sheet for orchestrating agentic work and building automations with the GitHub Copilot app.">
+<meta property="og:title" content="The Copilot Factory: automate your week with the GitHub Copilot app">
+<meta property="og:image" content="assets/hero.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14161c; --panel:#1d2029; --panel2:#252935; --line:#343a4a;
+    --orange:#ff9a1f; --amber:#ffc24a; --teal:#2de2d0; --purple:#a46bff; --green:#4ade80; --red:#ff5c5c;
+    --text:#e8eaf0; --muted:#9aa3b5;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.55;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:48px 48px;background-attachment:fixed}
+  body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at top,rgba(20,22,28,.55),rgba(20,22,28,.94) 60%);pointer-events:none;z-index:-1}
+  a{color:var(--teal)}
+  .pixel{font-family:"Press Start 2P",monospace;letter-spacing:.5px}
+  code,pre{font-family:"JetBrains Mono",monospace}
+
+  /* HUD bar */
+  .hud{position:sticky;top:0;z-index:50;display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    padding:8px 16px;background:rgba(15,17,22,.92);border-bottom:3px solid var(--orange);backdrop-filter:blur(6px)}
+  .hud .brand{font-size:11px;color:var(--orange)}
+  .hud nav{display:flex;gap:4px;flex-wrap:wrap}
+  .hud nav a{font-family:"Press Start 2P",monospace;font-size:8px;text-decoration:none;color:var(--text);padding:7px 9px;
+    background:var(--panel2);border:2px solid var(--line);border-radius:3px}
+  .hud nav a:hover{border-color:var(--orange);color:var(--amber)}
+
+  /* hero */
+  header.hero{position:relative;min-height:78vh;display:flex;align-items:flex-end;overflow:hidden;border-bottom:4px solid var(--orange)}
+  header.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.1)}
+  header.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,22,28,0) 30%,rgba(20,22,28,.95) 92%)}
+  .hero-inner{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:40px 24px;width:100%}
+  .hero h1{font-size:clamp(20px,4vw,40px);line-height:1.35;margin:0 0 14px;color:#fff;text-shadow:4px 4px 0 #000}
+  .hero h1 span{color:var(--orange)}
+  .hero p{font-size:clamp(16px,2vw,20px);max-width:720px;margin:0 0 18px;color:#dfe3ec}
+  .resources{display:flex;gap:10px;flex-wrap:wrap}
+  .res{display:flex;align-items:center;gap:8px;background:rgba(15,17,22,.85);border:2px solid var(--line);padding:8px 12px;border-radius:4px;font-size:13px}
+  .res b{font-family:"Press Start 2P",monospace;font-size:10px}
+
+  main{max-width:1100px;margin:0 auto;padding:10px 20px 60px}
+  section{margin:64px 0}
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .sec-head .tier{font-family:"Press Start 2P",monospace;font-size:10px;background:var(--orange);color:#1a1205;padding:8px 10px;border-radius:3px;box-shadow:3px 3px 0 #000;white-space:nowrap}
+  .sec-head h2{margin:0;font-size:clamp(16px,2.4vw,22px);line-height:1.4}
+  .lede{color:var(--muted);font-size:17px;max-width:820px;margin:0 0 20px}
+
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:20px;box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+  .split{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;align-items:center}
+  .split.flip{grid-template-columns:1fr 1.05fr}
+  .split.flip .art{order:2}
+  .art{border:3px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:6px 6px 0 rgba(0,0,0,.5);position:relative}
+  .art img{display:block;width:100%;height:auto}
+  .art .tag{position:absolute;top:10px;left:10px;font-family:"Press Start 2P",monospace;font-size:8px;background:rgba(0,0,0,.75);color:var(--amber);padding:6px 8px;border:2px solid var(--amber);border-radius:3px}
+  .wide{margin-bottom:22px}
+
+  /* tech tree */
+  .tree{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;counter-reset:t}
+  .node{background:var(--panel2);border:2px solid var(--line);border-radius:6px;padding:14px;position:relative}
+  .node::before{counter-increment:t;content:"T" counter(t);font-family:"Press Start 2P",monospace;font-size:9px;color:#111;position:absolute;top:-12px;left:12px;padding:5px 7px;border-radius:3px}
+  .node:nth-child(1)::before{background:var(--teal)} .node:nth-child(2)::before{background:var(--amber)}
+  .node:nth-child(3)::before{background:var(--orange)} .node:nth-child(4)::before{background:var(--purple)}
+  .node h3{font-family:"Press Start 2P",monospace;font-size:11px;margin:8px 0 8px}
+  .node p{margin:0;font-size:14px;color:var(--muted)}
+  .node .unlock{display:block;margin-top:10px;font-size:12px;color:var(--green)}
+
+  /* recipe card */
+  .recipe{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .slot{background:var(--panel2);border:2px dashed var(--line);border-radius:6px;padding:12px}
+  .slot .ico{font-size:22px}
+  .slot h4{margin:6px 0 4px;font-size:14px;color:var(--amber)}
+  .slot p{margin:0;font-size:13px;color:var(--muted)}
+  .slot.opt{border-color:#4b4f63;opacity:.9}
+  .slot.opt h4::after{content:" · optional";color:var(--muted);font-weight:400;font-size:12px}
+
+  /* blueprints */
+  .bp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .blueprint{background:linear-gradient(#123a6b,#0d2b52);border:2px solid #3e7bd1;border-radius:6px;padding:16px;position:relative;
+    background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(#123a6b,#0d2b52);background-size:16px 16px,16px 16px,auto}
+  .blueprint h3{margin:0 0 6px;font-family:"Press Start 2P",monospace;font-size:10px;color:#cfe3ff;line-height:1.6}
+  .blueprint .meta{font-size:12px;color:#a9c7f2;margin-bottom:10px}
+  .blueprint .meta b{color:#fff}
+  .blueprint pre{white-space:pre-wrap;margin:0;background:rgba(0,0,0,.35);padding:12px;border-radius:4px;font-size:12.5px;color:#e7f0ff;border:1px solid rgba(255,255,255,.12)}
+  .copy{position:absolute;top:12px;right:12px;font-family:"Press Start 2P",monospace;font-size:8px;background:var(--amber);color:#1a1205;border:0;padding:7px 9px;border-radius:3px;cursor:pointer;box-shadow:2px 2px 0 #000}
+  .copy:active{transform:translate(2px,2px);box-shadow:none}
+  .who{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:4px;margin-bottom:6px}
+  .who.biz{background:rgba(45,226,208,.15);color:var(--teal);border:1px solid var(--teal)}
+  .who.dev{background:rgba(164,107,255,.15);color:var(--purple);border:1px solid var(--purple)}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:"Press Start 2P",monospace;font-size:9px;color:var(--amber);background:var(--panel2)}
+  tr:hover td{background:rgba(255,154,31,.05)}
+
+  ul.checks{list-style:none;padding:0;margin:0}
+  ul.checks li{padding:7px 0 7px 30px;position:relative;border-bottom:1px dashed var(--line)}
+  ul.checks li::before{content:"▣";position:absolute;left:4px;color:var(--orange)}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .mode{background:var(--panel2);border-left:4px solid var(--teal);padding:10px 12px;border-radius:4px}
+  .mode:nth-child(2){border-color:var(--amber)} .mode:nth-child(3){border-color:var(--orange)}
+  .mode b{display:block;font-family:"Press Start 2P",monospace;font-size:9px;margin-bottom:6px}
+  .mode span{font-size:13px;color:var(--muted)}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:3px;background:rgba(164,107,255,.18);color:#d4bcff;border:1px solid var(--purple);vertical-align:middle}
+
+  /* quests */
+  .quests{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .quest{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:14px;cursor:pointer;transition:.15s;user-select:none}
+  .quest:hover{border-color:var(--amber)}
+  .quest .badge{font-size:26px}
+  .quest h4{margin:6px 0;font-size:14px}
+  .quest p{margin:0;font-size:13px;color:var(--muted)}
+  .quest .xp{display:block;margin-top:10px;font-family:"Press Start 2P",monospace;font-size:8px;color:var(--amber)}
+  .quest.done{border-color:var(--green);background:linear-gradient(rgba(74,222,128,.08),rgba(74,222,128,.02))}
+  .quest.done .xp::after{content:" ✔ COMPLETE";color:var(--green)}
+  .xpbar{height:16px;background:var(--panel2);border:2px solid var(--line);border-radius:3px;overflow:hidden;margin:12px 0 4px}
+  .xpbar div{height:100%;width:0;background:repeating-linear-gradient(45deg,var(--orange),var(--orange) 8px,var(--amber) 8px,var(--amber) 16px);transition:width .4s}
+
+  .callout{border:2px solid var(--amber);background:rgba(255,194,74,.08);padding:12px 14px;border-radius:6px;font-size:14px;margin-top:14px}
+  .callout b{color:var(--amber)}
+  .links{columns:2;gap:24px}
+  .links li{margin:6px 0;break-inside:avoid}
+  footer{border-top:3px solid var(--orange);padding:24px;text-align:center;color:var(--muted);font-size:12px;background:rgba(15,17,22,.9)}
+
+  @media (max-width:860px){
+    .split,.split.flip,.bp-grid{grid-template-columns:1fr}
+    .split.flip .art{order:0}
+    .tree,.quests{grid-template-columns:1fr 1fr}
+    .recipe,.modes{grid-template-columns:1fr 1fr}
+    .links{columns:1}
+  }
+  @media (max-width:520px){ .tree,.quests,.recipe,.modes{grid-template-columns:1fr} }
+  @media print{ .hud,.copy{display:none} body{background:#fff;color:#000} header.hero{min-height:40vh} }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="brand pixel">⚙ COPILOT FACTORY</div>
+  <nav>
+    <a href="#tech-tree">Tech tree</a>
+    <a href="#main-base">Main base</a>
+    <a href="#machines">Automations</a>
+    <a href="#blueprints">Blueprints</a>
+    <a href="#control-room">Control room</a>
+    <a href="#mega-factory">Mega-factory</a>
+    <a href="#safety">Safety</a>
+    <a href="#quests">Quests</a>
+  </nav>
+</div>
+
+<header class="hero">
+  <img src="assets/hero.jpg" alt="An isometric factory floor where small robot drones move documents, tickets, and code along glowing conveyor belts between machines.">
+  <div class="hero-inner">
+    <h1 class="pixel">THE COPILOT <span>FACTORY</span></h1>
+    <p>Stop crafting by hand. Use the <b>GitHub Copilot app</b> to hand off tasks, build machines that run on their own, and orchestrate whole production lines of agents, with a human still running the plant.</p>
+    <div class="resources">
+      <div class="res">🧑‍💼 <span><b>FOR</b> PMs · POs · managers · directors</span></div>
+      <div class="res">👩‍💻 <span><b>FOR</b> developers · tech leads</span></div>
+      <div class="res">⏱ <span><b>READ</b> 5 min</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- TECH TREE -->
+<section id="tech-tree">
+  <div class="sec-head"><span class="tier">TECH TREE</span><h2>Four research tiers. Unlock them in order.</h2></div>
+  <p class="lede">Every factory game starts with crafting by hand and ends with a sprawling automated base. Working with Copilot follows the same progression.</p>
+  <div class="art wide"><span class="tag">RESEARCH PATH</span><img src="assets/tech-tree.jpg" alt="Four upgrade platforms connected by conveyors, growing from a single chat terminal to a large control tower directing drones." loading="lazy"></div>
+  <div class="tree">
+    <div class="node"><h3>ASK</h3><p>Chat with Copilot. You type, it answers, you do the work.</p><span class="unlock">⛏ Hand-crafting</span></div>
+    <div class="node"><h3>DELEGATE</h3><p>Hand Copilot a <i>task</i>. It plans, works in the background, and reports back.</p><span class="unlock">🤖 First drone</span></div>
+    <div class="node"><h3>AUTOMATE</h3><p>Write the task once and add a trigger. It runs on a schedule or when something happens.</p><span class="unlock">⏱ Self-running machine</span></div>
+    <div class="node"><h3>ORCHESTRATE</h3><p>Many agents, defined stages, and human checkpoints, the same way every time.</p><span class="unlock">🏭 Mega-factory</span></div>
+  </div>
+</section>
+
+<!-- MAIN BASE -->
+<section id="main-base">
+  <div class="sec-head"><span class="tier">T1–T2</span><h2>Main base: the GitHub Copilot app</h2></div>
+  <div class="split">
+    <div class="art"><span class="tag">HQ</span><img src="assets/main-base.jpg" alt="A headquarters building with three separate colored assembly lanes, each with a robot drone building something and ending at a review pad." loading="lazy"></div>
+    <div class="panel">
+      <p style="margin-top:0">The desktop home for agent-driven work on <b>macOS, Windows, and Linux</b>. Start from an <b>issue</b>, a <b>pull request</b>, or just a <b>prompt</b>.</p>
+      <ul class="checks">
+        <li><b>Parallel lanes.</b> Run several sessions at once. Each coding session gets its own branch and worktree, so lanes never collide.</li>
+        <li><b>Chats for non-code work.</b> Summarize issues, draft updates, and triage without opening a repository.</li>
+        <li><b>Supply lines (connectors).</b> Pull context from Slack, Work IQ, Atlassian Rovo, Azure DevOps, and more. <span class="pill">public preview</span></li>
+        <li><b>Shipping dock = pull request.</b> Finished work lands as a PR that goes through your team's checks and merge rules.</li>
+      </ul>
+      <div class="modes">
+        <div class="mode"><b>PLAN</b><span>Copilot proposes a plan. You approve it first.</span></div>
+        <div class="mode"><b>INTERACTIVE</b><span>You approve steps as it goes.</span></div>
+        <div class="mode"><b>AUTOPILOT</b><span>Copilot works the task through and reports back.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout"><b>🧑‍💼 Not a developer?</b> Try this in a chat: <i>"Look at the open issues in my-org/my-repo, group them into themes, flag anything stale for 2+ weeks, and draft a 5-bullet update for leadership."</i> That's a PM's Monday morning in about a minute.</div>
+</section>
+
+<!-- MACHINES -->
+<section id="machines">
+  <div class="sec-head"><span class="tier">T3</span><h2>Build a machine: automations</h2></div>
+  <p class="lede">An <b>automation</b> is a prompt you write once, plus a trigger for when it runs, plus the tools it's allowed to use. Every time the trigger fires, Copilot runs it. Find them in the <b>Automations</b> tab of the app.</p>
+  <div class="split flip">
+    <div class="art"><span class="tag">MACHINE INSPECTOR</span><img src="assets/automation-machine.jpg" alt="A single automated machine with a bell-and-clock input hopper, a glowing recipe scroll on top, plug-in tool modules with one locked slot, a fuel gauge, and an output conveyor of crates and envelopes." loading="lazy"></div>
+    <div>
+      <div class="recipe">
+        <div class="slot"><div class="ico">📜</div><h4>Recipe (prompt)</h4><p>Plain-language instructions, just like you'd type in chat.</p></div>
+        <div class="slot"><div class="ico">🔔</div><h4>Input (trigger)</h4><p>A <b>schedule</b>, a <b>repo event</b> like an issue or PR being opened, or the <b>API</b>.</p></div>
+        <div class="slot"><div class="ico">🔧</div><h4>Modules (tools)</h4><p>What it may do: comment, label, open a PR. Leave risky slots locked.</p></div>
+        <div class="slot"><div class="ico">🏷</div><h4>Type</h4><p><b>Personal</b> (your identity and billing) or <b>shared</b> (visible to the repo, acts as Copilot). You can't change it later.</p></div>
+        <div class="slot opt"><div class="ico">🧠</div><h4>Model</h4><p>Choose a model and reasoning level, or keep the defaults.</p></div>
+        <div class="slot opt"><div class="ico">⛽</div><h4>Fuel cap</h4><p>AI credit limits cap how much a machine can burn.</p></div>
+      </div>
+      <div class="callout"><b>☁ Power grid:</b> local schedules need the app running. <b>Cloud automations</b> keep running while your laptop sleeps. Too busy to fill in the form? Describe what you want in chat and Copilot builds the automation for you.</div>
+    </div>
+  </div>
+</section>
+
+<!-- BLUEPRINTS -->
+<section id="blueprints">
+  <div class="sec-head"><span class="tier">BLUEPRINTS</span><h2>Copy-paste blueprints</h2></div>
+  <p class="lede">Copy a blueprint, swap in your repo, and place it on your factory floor.</p>
+  <div class="bp-grid">
+    <div class="blueprint">
+      <button class="copy" data-copy="bp1">COPY</button>
+      <span class="who biz">PM · Manager</span>
+      <h3>WEEKLY STATUS DIGEST</h3>
+      <div class="meta"><b>Trigger:</b> weekly, Monday 8:00 · <b>Type:</b> personal · <b>Tools:</b> read-only</div>
+      <pre id="bp1">Summarize activity in my-org/my-repo from the past 7 days: PRs merged, PRs waiting on review for more than 2 days, new issues by label, and anything marked blocked. Write it as a short leadership update with a "Needs attention" section at the top. Keep it under 200 words.</pre>
+    </div>
+    <div class="blueprint">
+      <button class="copy" data-copy="bp2">COPY</button>
+      <span class="who biz">PO</span><span class="who dev">Dev</span>
+      <h3>NEW ISSUE TRIAGE</h3>
+      <div class="meta"><b>Trigger:</b> issue opened · <b>Type:</b> shared · <b>Tools:</b> label + comment only</div>
+      <pre id="bp2">When a new issue is opened, read it and: (1) apply one area label from the existing labels, (2) apply "needs-info" if reproduction steps or acceptance criteria are missing, (3) post a short, friendly comment summarizing your understanding and listing any questions. Do not close or assign issues.</pre>
+    </div>
+    <div class="blueprint">
+      <button class="copy" data-copy="bp3">COPY</button>
+      <span class="who dev">Dev</span>
+      <h3>REVIEW-COMMENT RADAR</h3>
+      <div class="meta"><b>Build it by chatting.</b> Paste this into the app:</div>
+      <pre id="bp3">Create an automation that every weekday at 4pm checks my open PRs in my-org/my-repo and tells me which ones have new review comments I haven't responded to.</pre>
+    </div>
+    <div class="blueprint">
+      <button class="copy" data-copy="bp4">COPY</button>
+      <span class="who biz">PM</span>
+      <h3>RELEASE NOTES DRAFTER</h3>
+      <div class="meta"><b>Trigger:</b> weekly · <b>Tools:</b> read + open PR</div>
+      <pre id="bp4">Draft release notes from all PRs merged into main in my-org/my-repo this week. Group them as New, Improved, and Fixed, write them for a non-technical reader, and open a PR that adds them to CHANGELOG.md for review.</pre>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+    <table>
+      <thead><tr><th>ROLE</th><th>MACHINE IDEA</th><th>TRIGGER</th></tr></thead>
+      <tbody>
+        <tr><td>PM / PO</td><td>Flag issues that are missing acceptance criteria</td><td>Issue opened</td></tr>
+        <tr><td>Manager</td><td>"Stuck work" report: stale PRs and blocked issues</td><td>Weekly</td></tr>
+        <tr><td>Director</td><td>Portfolio roll-up across several repos</td><td>Weekly</td></tr>
+        <tr><td>Developer</td><td>Try to reproduce reported bugs</td><td>Issue opened</td></tr>
+        <tr><td>Developer</td><td>Attach screenshots of UI changes to the PR</td><td>PR ready for review</td></tr>
+        <tr><td>Tech lead</td><td>Summary of dependency and security updates</td><td>Weekly</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CONTROL ROOM -->
+<section id="control-room">
+  <div class="sec-head"><span class="tier">T3+</span><h2>Control room: Projects and canvases</h2></div>
+  <div class="split">
+    <div class="art"><span class="tag">OVERWATCH</span><img src="assets/control-room.jpg" alt="A glass-domed control room where a person and a robot share a holographic screen showing a factory map, a shared document, and a browser, next to a wall of green, yellow, and blue status lights." loading="lazy"></div>
+    <div class="panel">
+      <h3 style="margin-top:0;color:var(--amber)">🗺 Projects: the factory map</h3>
+      <p>A Project coordinates several sessions at once and shows which lines are <span style="color:#60a5fa">busy</span>, which are <span style="color:var(--green)">done</span>, and which are <span style="color:var(--amber)">waiting on you</span> for a question or a plan approval.</p>
+      <p style="font-size:14px;color:var(--muted)">Try asking: <i>"What's the status of everything, and what needs my decision?"</i></p>
+      <h3 style="color:var(--amber)">🖥 Canvases: shared screens</h3>
+      <p>Side panels where you and the agent work on the <b>same</b> thing, so progress is visible and you can steer it instead of digging through chat.</p>
+      <ul class="checks">
+        <li><b>Browser:</b> look together at the page it just built.</li>
+        <li><b>Editor:</b> co-edit a plan or Markdown doc.</li>
+        <li><b>Terminal:</b> watch long-running commands live.</li>
+        <li><b>More:</b> install extra canvases from <b>Customize → Plugins</b>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MEGA FACTORY -->
+<section id="mega-factory">
+  <div class="sec-head"><span class="tier">T4</span><h2>Mega-factory: agentic workflows</h2></div>
+  <p class="lede">Some work is a <b>process</b> with stages. Copilot can run that process the same way every time, split work across agents in parallel, cross-check results, and <b>pause for a human</b> before anything ships.</p>
+  <div class="art wide"><span class="tag">PRODUCTION LINE</span><img src="assets/mega-factory.jpg" alt="One input belt splits into four parallel lanes worked by drones, merges into a cross-check stage, then stops at a quality-gate checkpoint where a human inspector reviews before shipping." loading="lazy"></div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>LAYOUT</th><th>USE WHEN</th><th>EXAMPLE</th></tr></thead>
+      <tbody>
+        <tr><td><b>Single session</b></td><td>One task, one agent</td><td>Fix this bug</td></tr>
+        <tr><td><b>Parallel / <code>/fleet</code></b></td><td>Copilot splits work across subagents</td><td>Update docs in five folders at once</td></tr>
+        <tr><td><b>Dynamic workflow</b> <span class="pill">public preview</span></td><td>A repeatable process defined in code, with stages, parallel steps, and review checkpoints</td><td>Release checks → agent assesses failures → <b>pause for review</b> → continue</td></tr>
+        <tr><td><b>Automation group</b></td><td>Automations that share context and suggest their own improvements based on outcomes</td><td>Triage + reproduce + summarize, getting better over time</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="blueprint" style="margin-top:16px">
+    <button class="copy" data-copy="bp5">COPY</button>
+    <span class="who dev">Tech lead</span>
+    <h3>BLUEPRINT: CROSS-CHECKED PR REVIEW</h3>
+    <div class="meta">Ask the app to build it. Dynamic workflows need no setup in the Copilot app.</div>
+    <pre id="bp5">Create a dynamic workflow that reviews every changed file in a pull request in parallel, has a second agent verify each finding, and only reports issues both agents agree on. Pause before posting so I can review the findings.</pre>
+  </div>
+  <div class="callout"><b>Automation vs. workflow:</b> an automation decides <b>when</b> something runs. A dynamic workflow defines <b>how</b> a multi-step process runs. Combine them for a fully automated line.</div>
+</section>
+
+<!-- SAFETY -->
+<section id="safety">
+  <div class="sec-head"><span class="tier">SAFETY</span><h2>Safety regulations: humans run the plant</h2></div>
+  <div class="split flip">
+    <div class="art"><span class="tag">GUARDRAILS</span><img src="assets/safety.jpg" alt="A fenced conveyor line where a robot hands a crate to human workers at a gate marked with a green shield, beside a locked vault door and a capped fuel gauge." loading="lazy"></div>
+    <div class="panel">
+      <ul class="checks">
+        <li><b>Nothing merges by itself.</b> Work lands as PRs, comments, and labels. Branch protections, required reviews, and checks still apply.</li>
+        <li><b>Least-privilege modules.</b> You choose each automation's tools. Leave "close" and "assign" locked if you don't need them.</li>
+        <li><b>Fuel caps.</b> AI credit limits put a ceiling on spend for each automation.</li>
+        <li><b>Zoning rules.</b> Automations run in <b>private or internal</b> repos with Copilot cloud agent enabled. Creating one requires <b>write access</b>.</li>
+        <li><b>Admin controls.</b> Org and enterprise policies govern agents, automations, MCP, and connectors. On Business and Enterprise plans, the app requires the Copilot CLI policy to be enabled.</li>
+        <li><b>Plans.</b> Automations are available on Copilot Pro, Pro+, Max, Business, and Enterprise.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- QUESTS -->
+<section id="quests">
+  <div class="sec-head"><span class="tier">QUESTS</span><h2>Quests for this week</h2></div>
+  <p class="lede">Click a quest to mark it complete. Your progress is saved in this browser.</p>
+  <div class="xpbar"><div id="xpfill"></div></div>
+  <p class="pixel" style="font-size:9px;color:var(--muted)" id="xptext">0 / 400 XP</p>
+  <div class="quests">
+    <div class="quest" data-q="q1"><div class="badge">📝</div><h4>Scout the map</h4><p>No license yet? Write down 3 recurring tasks you'd hand off, and take them to your Copilot champion.</p><span class="xp">+100 XP</span></div>
+    <div class="quest" data-q="q2"><div class="badge">⏱</div><h4>First machine</h4><p>Place the Weekly Status Digest blueprint and let it run on Monday.</p><span class="xp">+100 XP</span></div>
+    <div class="quest" data-q="q3"><div class="badge">🤖</div><h4>First drone</h4><p>Open a session from a real issue in <b>Plan</b> mode, and review the plan before you approve it.</p><span class="xp">+100 XP</span></div>
+    <div class="quest" data-q="q4"><div class="badge">🏭</div><h4>Production line</h4><p>Pick one repeatable process and ask Copilot to draft a dynamic workflow for it.</p><span class="xp">+100 XP</span></div>
+  </div>
+</section>
+
+<!-- LINKS -->
+<section id="manuals">
+  <div class="sec-head"><span class="tier">MANUALS</span><h2>Field manuals</h2></div>
+  <div class="panel">
+    <ul class="links">
+      <li><a href="https://docs.github.com/copilot/how-tos/github-copilot-app/getting-started">Getting started with the Copilot app</a></li>
+      <li><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/copilot-surfaces/github-copilot-app">About the GitHub Copilot app</a></li>
+      <li><a href="https://blog.github.com/changelog/2026-06-17-github-copilot-app-generally-available/">Copilot app GA announcement</a></li>
+      <li><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/about-automations">About Copilot automations</a></li>
+      <li><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/use-copilot-agents/cloud-agent/create-automations">Creating automations</a></li>
+      <li><a href="https://docs.github.com/copilot/how-tos/use-copilot-agents/use-dynamic-workflows">Using dynamic workflows</a></li>
+      <li><a href="https://blog.github.com/changelog/2026-10-01-dynamic-workflows-in-copilot-cli-and-the-copilot-app/">Dynamic workflows announcement</a></li>
+      <li><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/customizations/copilot-connectors">Copilot connectors</a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Built with the GitHub Copilot app. All artwork was created with AI image generation.<br>
+  Inspired by factory-automation games. Not affiliated with or endorsed by the makers of Factorio or Satisfactory.
+</footer>
+
+<script>
+  document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+    const t=document.getElementById(b.dataset.copy).innerText;
+    try{await navigator.clipboard.writeText(t);b.textContent='COPIED!';}catch(e){b.textContent='SELECT ↓';}
+    setTimeout(()=>b.textContent='COPY',1500);
+  }));
+  const KEY='copilot-factory-quests';
+  const state=JSON.parse(localStorage.getItem(KEY)||'{}');
+  const quests=[...document.querySelectorAll('.quest')];
+  function render(){
+    let n=0;quests.forEach(q=>{const d=!!state[q.dataset.q];q.classList.toggle('done',d);if(d)n++;});
+    document.getElementById('xpfill').style.width=(n/quests.length*100)+'%';
+    document.getElementById('xptext').textContent=(n*100)+' / '+(quests.length*100)+' XP'+(n===quests.length?' · FACTORY MUST GROW 🏭':'');
+  }
+  quests.forEach(q=>q.addEventListener('click',()=>{state[q.dataset.q]=!state[q.dataset.q];localStorage.setItem(KEY,JSON.stringify(state));render();}));
+  render();
+</script>
+</body>
+</html>
